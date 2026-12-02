@@ -1,3 +1,10 @@
+# [1.12.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.11.0...v1.12.0) (2026-12-02)
+
+
+### Features
+
+* SDK 2.74.0 with tagged posts and Snapchat link stickers ([#16](https://github.com/bundleglobal/bundlesocial-mcp/issues/16)) ([8974e16](https://github.com/bundleglobal/bundlesocial-mcp/commit/8974e16a7bff6a6c6040219a8a0b7eab2378da13))
+
 # [1.11.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.10.0...v1.11.0) (2026-11-25)
 
 
