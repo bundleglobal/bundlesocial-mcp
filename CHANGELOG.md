@@ -1,3 +1,10 @@
+## [1.12.1](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.12.0...v1.12.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* Snapchat Story video can be 5-300 seconds ([#17](https://github.com/bundleglobal/bundlesocial-mcp/issues/17)) ([8a866b5](https://github.com/bundleglobal/bundlesocial-mcp/commit/8a866b55f6caa7c7cb0fa61cc78bf3636b261a45))
+
 # [1.12.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.11.0...v1.12.0) (2026-12-02)
 
 
