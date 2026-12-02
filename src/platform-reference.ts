@@ -503,7 +503,7 @@ const POST: Record<Platform, OperationReference> = {
         name: "uploadIds",
         type: "string[]",
         required: false,
-        notes: "One image or video. Video: 5–180s, ≥540×960, up to 100 MB. Images are Story-only.",
+        notes: "One image or video. Video: 5–300s for a Story (Snapchat splits a long one into several Snaps), 5–180s for a Spotlight, ≥540×960, up to 100 MB. Images are Story-only.",
       },
       { name: "text", type: "string", required: false, notes: "Alias for `description` (Spotlight). ≤160 chars." },
       { name: "description", type: "string", required: false, notes: "Spotlight description. ≤160 chars." },
