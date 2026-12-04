@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ServerContext } from "../client";
 import { jsonResult } from "../errors";
+import { rewriteHelperRefs } from "../integration-tools";
 import {
   MEDIA_NOTES,
   PLATFORM_REFERENCE,
@@ -37,9 +38,9 @@ function projectEntry(entry: PlatformReferenceEntry, operation?: Operation): Rec
 }
 
 export function registerPlatformReferenceTools(server: McpServer, ctx: ServerContext): void {
-  // ctx is unused — this tool serves a static reference, but the signature is
-  // kept uniform with the other register* functions.
-  void ctx;
+  // Without trigger_integration_tool, the notes name each helper's own get_* tool instead.
+  const result = (value: unknown) =>
+    ctx.dedicatedHelpers ? jsonResult(JSON.parse(rewriteHelperRefs(JSON.stringify(value)))) : jsonResult(value);
 
   registerTool(
     server,
@@ -51,7 +52,7 @@ export function registerPlatformReferenceTools(server: McpServer, ctx: ServerCon
         "Pass `platform` (name or alias, e.g. \"reddit\", \"x\", \"gbp\") for one platform, or omit it to get every platform. " +
         "Pass `operation` (\"post\" or \"comment\") to narrow the response. " +
         "Each field lists its name, type, whether it is required, and notes; each platform also reports its capabilities (posting / comments / analytics / comment imports) and a ready-to-use example. " +
-        "Call this before create_post / schedule_post / update_post / create_comment / update_comment whenever you are unsure which fields a platform needs.",
+        "Useful before create_post / schedule_post / update_post / create_comment / update_comment when a platform's required fields are unclear.",
       inputSchema: {
         platform: z
           .string()
@@ -77,13 +78,13 @@ export function registerPlatformReferenceTools(server: McpServer, ctx: ServerCon
             },
           });
         }
-        return jsonResult({
+        return result({
           platform: projectEntry(PLATFORM_REFERENCE[normalized], operation),
           mediaNotes: MEDIA_NOTES,
         });
       }
 
-      return jsonResult({
+      return result({
         platforms: PLATFORMS.map((name) => projectEntry(PLATFORM_REFERENCE[name], operation)),
         mediaNotes: MEDIA_NOTES,
         hint: 'Pass `platform` (e.g. "reddit") to focus on one platform, or `operation` ("post" | "comment") to narrow the response.',
