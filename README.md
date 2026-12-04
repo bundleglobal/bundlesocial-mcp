@@ -278,7 +278,7 @@ const server = createServer({ apiKey, mode: "hosted", defaultTeamId });
 
 `createServer({ apiKey, apiUrl?, defaultTeamId?, mode?, clientId?, auth?, readOnly?, apiActions? })` builds the `McpServer` and is transport-agnostic. `mode: "hosted"` is for servers that run remotely: local file paths are refused (media and CSV sources must be public `https://` URLs), and CSV URLs are fetched without redirects and only from public addresses. Every request sends `x-bundle-client` (`mcp/<version>`, or `mcp-hosted/<version>` when hosted) so usage can be measured. `auth: "oauth"` tells `check_setup` the user signed in through an OAuth connection rather than an API key, `readOnly: true` registers only read-only tools, and `apiActions: false` leaves out `search_api_actions` / `call_api_read` / `call_api_action` for directories that don't accept generic API tools. Every tool carries a `title` and explicit `readOnlyHint`, `destructiveHint` and `openWorldHint`.
 
-Every tool is annotated with a `title` and either `readOnlyHint` or `destructiveHint`; anything that writes, including creating a post, is marked destructive so clients ask before running it.
+Every tool is annotated with a `title` and explicit hints. `destructiveHint` marks the write tools that delete, overwrite or post publicly (creating a post included), so clients confirm those; tools that only add or change things inside the account, like `upload_media` or `create_team`, are not marked destructive.
 
 Releases are automated with [semantic-release](https://semantic-release.gitbook.io/) on merge to `main` (conventional commits).
 

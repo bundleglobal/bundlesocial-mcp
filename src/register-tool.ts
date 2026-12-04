@@ -11,7 +11,6 @@ export interface ToolConfig<Shape extends ZodRawShape> {
   inputSchema?: Shape;
   annotations?: {
     readOnlyHint?: boolean;
-    destructiveHint?: boolean;
     idempotentHint?: boolean;
     openWorldHint?: boolean;
   };
@@ -45,13 +44,42 @@ export const OPEN_WORLD_TOOLS = new Set([
   ...INTEGRATION_TOOLS.map((tool) => dedicatedHelperName(tool.id)),
 ]);
 
+/**
+ * Write tools a client should confirm loudly: they delete or overwrite, or put something in public.
+ * Every other write tool only adds or changes things inside the account, so it isn't marked destructive.
+ */
+export const DESTRUCTIVE_TOOLS = new Set([
+  // Can't be undone.
+  "delete_post",
+  "delete_comment",
+  "delete_media",
+  "delete_media_many",
+  "delete_imported_posts",
+  "delete_team",
+  "disconnect_integration",
+  "reconnect_posts",
+  // Posts publicly.
+  "create_post",
+  "schedule_post",
+  "update_post",
+  "retry_post",
+  "create_comment",
+  "update_comment",
+  "retry_comment",
+  "act_on_imported_comment",
+  "create_post_csv_import",
+  "manage_tiktok_ad_authorization",
+  // Any endpoint, deletes included.
+  "call_api_action",
+]);
+
 /** Every hint as an explicit boolean, as both the Claude and ChatGPT directories require. */
 export function explicitAnnotations(name: string, annotations: ToolConfig<ZodRawShape>["annotations"] = {}) {
   const readOnlyHint = annotations.readOnlyHint === true;
   return {
     ...annotations,
     readOnlyHint,
-    destructiveHint: readOnlyHint ? false : annotations.destructiveHint !== false,
+    destructiveHint: !readOnlyHint && DESTRUCTIVE_TOOLS.has(name),
     openWorldHint: OPEN_WORLD_TOOLS.has(name),
   };
 }

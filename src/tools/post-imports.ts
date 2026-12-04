@@ -27,7 +27,7 @@ export function registerPostImportTools(server: McpServer, ctx: ServerContext): 
         mediaType: z.enum(["VIDEO", "IMAGE"]).optional().describe("Restrict to one media type."),
         teamId: teamIdSchema,
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ platform, count, withAnalytics, importCarousels, surface, mediaType, teamId }) => {
       const id = await resolveTeamId(ctx, teamId);
@@ -107,7 +107,7 @@ export function registerPostImportTools(server: McpServer, ctx: ServerContext): 
         postIds: z.array(z.string().min(1)).min(1).describe("Imported-post ids to delete."),
         teamId: teamIdSchema,
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ postIds, teamId }) => {
       const id = await resolveTeamId(ctx, teamId);
@@ -125,7 +125,7 @@ export function registerPostImportTools(server: McpServer, ctx: ServerContext): 
         importId: z.string().min(1).describe("Post import id."),
         teamId: teamIdSchema,
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ importId, teamId }) => {
       const id = await resolveTeamId(ctx, teamId);
