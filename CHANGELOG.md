@@ -1,3 +1,10 @@
+## [1.13.3](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.2...v1.13.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* annotations the ChatGPT directory scan checks ([#21](https://github.com/bundleglobal/bundlesocial-mcp/issues/21)) ([33f66a6](https://github.com/bundleglobal/bundlesocial-mcp/commit/33f66a62d90f44615fc83c04baa1724b9eecd0c7))
+
 ## [1.13.2](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.1...v1.13.2) (2026-12-04)
 
 
