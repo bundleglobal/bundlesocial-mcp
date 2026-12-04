@@ -1,3 +1,10 @@
+## [1.13.1](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.0...v1.13.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* mark the get_* integration helpers as open-world ([#19](https://github.com/bundleglobal/bundlesocial-mcp/issues/19)) ([35fdc75](https://github.com/bundleglobal/bundlesocial-mcp/commit/35fdc756586fef7d7dfc5a0168161ac88a44756f))
+
 # [1.13.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.12.1...v1.13.0) (2026-12-04)
 
 
