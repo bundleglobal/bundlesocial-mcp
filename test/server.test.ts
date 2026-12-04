@@ -1321,6 +1321,7 @@ describe("tool annotations", () => {
     // A new write tool must be sorted into one of the two lists.
     const internal = tools.filter((t) => !t.annotations?.readOnlyHint && !t.annotations?.destructiveHint).map((t) => t.name);
     expect(internal.sort()).toEqual([
+      "check_integration_connection",
       "connect_integration",
       "copy_integration",
       "create_comment_import",

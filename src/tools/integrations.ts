@@ -216,9 +216,9 @@ export function registerIntegrationTools(server: McpServer, ctx: ServerContext):
     "check_integration_connection",
     {
       title: "Check a social account's connection",
-      description: "Run an on-demand connection/disconnect health check for a connected account of the given platform.",
+      description: "Check with the platform that a connected account still works. It updates the account's connection state and refreshes its profile (username, display name, avatar). Each organization gets 10 checks per team per 24 hours.",
       inputSchema: { platform: platformSchema, teamId: teamIdSchema },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: {},
     },
     async ({ platform, teamId }) => {
       const id = await resolveTeamId(ctx, teamId);

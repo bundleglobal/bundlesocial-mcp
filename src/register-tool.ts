@@ -40,6 +40,14 @@ export const OPEN_WORLD_TOOLS = new Set([
   "upload_media",
   "create_post_csv_import",
   "call_api_action",
+  // Fetch from the platform now.
+  "check_integration_connection",
+  "refresh_integration_channels",
+  "refresh_integration_profile",
+  "refresh_analytics",
+  "create_post_import",
+  "retry_post_import",
+  "create_comment_import",
   // The get_* helpers (ChatGPT tool set) query the platforms live.
   ...INTEGRATION_TOOLS.map((tool) => dedicatedHelperName(tool.id)),
 ]);
