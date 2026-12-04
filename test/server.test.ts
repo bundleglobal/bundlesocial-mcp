@@ -6,6 +6,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createServer } from "../src/server";
+import { DESTRUCTIVE_TOOLS } from "../src/register-tool";
 
 // --- bundlesocial mock -------------------------------------------------------
 
@@ -1312,14 +1313,32 @@ describe("tool annotations", () => {
     expect(readOnly.find((t) => t.name === "create_post")).toBeUndefined();
   });
 
-  it("gives every tool a title and exactly one of readOnlyHint / destructiveHint", async () => {
+  it("marks only deleting and public write tools destructive", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
-    const bad = tools.filter((tool) => {
-      const a = tool.annotations ?? {};
-      return !tool.title || (a.readOnlyHint === true) === (a.destructiveHint === true);
-    });
-    expect(bad.map((tool) => tool.name)).toEqual([]);
+    const destructive = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name);
+    expect(destructive.sort()).toEqual([...DESTRUCTIVE_TOOLS].sort());
+    // A new write tool must be sorted into one of the two lists.
+    const internal = tools.filter((t) => !t.annotations?.readOnlyHint && !t.annotations?.destructiveHint).map((t) => t.name);
+    expect(internal.sort()).toEqual([
+      "connect_integration",
+      "copy_integration",
+      "create_comment_import",
+      "create_integration_portal_link",
+      "create_post_import",
+      "create_team",
+      "create_upload_link",
+      "finalize_large_upload",
+      "init_large_upload",
+      "refresh_analytics",
+      "refresh_integration_channels",
+      "refresh_integration_profile",
+      "retry_post_import",
+      "set_integration_channel",
+      "unset_integration_channel",
+      "update_team",
+      "upload_media",
+    ]);
   });
 });
 

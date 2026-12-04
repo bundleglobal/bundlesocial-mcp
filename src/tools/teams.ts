@@ -47,7 +47,7 @@ export function registerTeamTools(server: McpServer, ctx: ServerContext): void {
         name: z.string().min(1).describe("Team name."),
         avatarUrl: z.string().optional().describe("Optional avatar image URL."),
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ name, avatarUrl }) =>
       jsonResult(
@@ -68,7 +68,7 @@ export function registerTeamTools(server: McpServer, ctx: ServerContext): void {
         name: z.string().optional().describe("New team name."),
         avatarUrl: z.string().nullable().optional().describe("New avatar image URL, or null to clear it."),
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ id, name, avatarUrl }) => {
       const requestBody: TeamUpdateBody = {};
@@ -88,7 +88,7 @@ export function registerTeamTools(server: McpServer, ctx: ServerContext): void {
       title: "Delete a team",
       description: "Delete a team by id. This is destructive and cannot be undone — it removes the team and its scheduled content.",
       inputSchema: { id: z.string().min(1).describe("Team id.") },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ id }) => jsonResult(await ctx.client.team.teamDeleteTeam({ id })),
   );

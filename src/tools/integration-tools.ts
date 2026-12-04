@@ -136,7 +136,7 @@ function registerTiktokAdAuthorization(server: McpServer, ctx: ServerContext): v
           .describe(`enable/extend only: code validity in days, one of ${TIKTOK_AUTHORIZATION_DAYS.join(", ")}. Default 30.`),
         teamId: teamIdSchema,
       },
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     },
     async ({ action, teamId, ...params }) => {
       const id = await resolveTeamId(ctx, teamId);

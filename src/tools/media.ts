@@ -18,7 +18,7 @@ export function registerMediaTools(server: McpServer, ctx: ServerContext): void 
         maxFiles: z.number().int().min(1).max(10).optional().describe("How many files the user can add, 1 by default."),
         expiresIn: z.number().int().min(5).max(1440).optional().describe("Minutes the link stays open, 60 by default."),
       },
-      annotations: { destructiveHint: true },
+      annotations: {},
     },
     async ({ teamId, maxFiles, expiresIn }) => {
       const id = await resolveTeamId(ctx, teamId);
@@ -71,7 +71,7 @@ export function registerMediaTools(server: McpServer, ctx: ServerContext): void 
           .optional()
           .describe("A file the user attached in the chat, as ChatGPT passes it. Leave out when passing `source`."),
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
       // ChatGPT fills `file` with the user's attachment and a temporary download_url.
       _meta: { "openai/fileParams": ["file"] },
     },
@@ -123,7 +123,7 @@ export function registerMediaTools(server: McpServer, ctx: ServerContext): void 
       title: "Delete an upload",
       description: "Delete a media upload by its bundle.social id. Destructive.",
       inputSchema: { id: z.string().min(1).describe("Upload id.") },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ id }) => jsonResult(await ctx.client.upload.uploadDelete({ id })),
   );
@@ -135,7 +135,7 @@ export function registerMediaTools(server: McpServer, ctx: ServerContext): void 
       title: "Delete multiple uploads",
       description: "Delete several media uploads at once by their ids. Destructive.",
       inputSchema: { ids: z.array(z.string().min(1)).min(1).describe("Upload ids to delete.") },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ ids }) => jsonResult(await ctx.client.upload.uploadDeleteMany({ requestBody: { ids } })),
   );
@@ -154,7 +154,7 @@ export function registerMediaTools(server: McpServer, ctx: ServerContext): void 
           .enum(["image/jpg", "image/jpeg", "image/png", "image/gif", "video/mp4", "video/quicktime", "application/pdf"])
           .describe("File MIME type; also the Content-Type of the PUT."),
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ teamId, fileName, mimeType }) => {
       const id = await resolveTeamId(ctx, teamId);
@@ -173,7 +173,7 @@ export function registerMediaTools(server: McpServer, ctx: ServerContext): void 
         teamId: teamIdSchema,
         path: z.string().min(1).describe("The `path` returned by init_large_upload."),
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ teamId, path }) => {
       const id = await resolveTeamId(ctx, teamId);

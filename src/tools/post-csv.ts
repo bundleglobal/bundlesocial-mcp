@@ -56,7 +56,7 @@ export function registerPostCsvTools(server: McpServer, ctx: ServerContext): voi
       inputSchema: {
         source: z.string().min(1).describe("Public https:// URL of the CSV, or a local file path (stdio mode only)."),
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ source }) => {
       const file = await readCsvFile(ctx, source);

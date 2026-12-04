@@ -76,7 +76,7 @@ export function registerApiTools(server: McpServer, ctx: ServerContext): void {
         action: z.string().min(1).describe('Action id from search_api_actions, e.g. "misc.youtube-edit-video".'),
         params: paramsSchema,
       },
-      annotations: { destructiveHint: true, openWorldHint: true },
+      annotations: { openWorldHint: true },
     },
     async ({ action, params }) => {
       const found = findApiAction(action);
