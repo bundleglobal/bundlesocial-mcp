@@ -1313,7 +1313,7 @@ describe("tool annotations", () => {
     expect(readOnly.find((t) => t.name === "create_post")).toBeUndefined();
   });
 
-  it("marks only deleting and public write tools destructive", async () => {
+  it("marks only deleting, overwriting and public write tools destructive", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     const destructive = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name);
@@ -1334,9 +1334,6 @@ describe("tool annotations", () => {
       "refresh_integration_channels",
       "refresh_integration_profile",
       "retry_post_import",
-      "set_integration_channel",
-      "unset_integration_channel",
-      "update_team",
       "upload_media",
     ]);
   });

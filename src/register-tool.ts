@@ -45,7 +45,7 @@ export const OPEN_WORLD_TOOLS = new Set([
 ]);
 
 /**
- * Write tools a client should confirm loudly: they delete or overwrite, or put something in public.
+ * Write tools a client should confirm loudly: they delete, replace a current setting, or put something in public.
  * Every other write tool only adds or changes things inside the account, so it isn't marked destructive.
  */
 export const DESTRUCTIVE_TOOLS = new Set([
@@ -58,6 +58,10 @@ export const DESTRUCTIVE_TOOLS = new Set([
   "delete_team",
   "disconnect_integration",
   "reconnect_posts",
+  // Replace or clear a current setting.
+  "update_team",
+  "set_integration_channel",
+  "unset_integration_channel",
   // Posts publicly.
   "create_post",
   "schedule_post",
