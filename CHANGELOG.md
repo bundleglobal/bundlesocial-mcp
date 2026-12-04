@@ -1,3 +1,10 @@
+## [1.13.2](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.1...v1.13.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* mark only deleting and public write tools destructive ([#20](https://github.com/bundleglobal/bundlesocial-mcp/issues/20)) ([52b8737](https://github.com/bundleglobal/bundlesocial-mcp/commit/52b8737e9a764e15068ffe4d517134b8fbf06be8))
+
 ## [1.13.1](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.0...v1.13.1) (2026-12-04)
 
 
