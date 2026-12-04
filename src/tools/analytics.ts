@@ -24,7 +24,7 @@ export function registerAnalyticsTools(server: McpServer, ctx: ServerContext): v
     "get_post_analytics",
     {
       title: "Get post analytics",
-      description: "Get engagement metrics (impressions, views, likes, comments, …) for a single post by its bundle.social id. Optionally limit to one platform. Set `raw: true` for the unprocessed provider payload.",
+      description: "Get engagement metrics (impressions, views, likes, comments, …) for a single post by its bundle.social id. Optionally limit to one platform. Set `raw: true` for the unprocessed provider payload. Reads what bundle.social last collected; refresh_analytics fetches new numbers.",
       inputSchema: {
         id: z.string().min(1).describe("Post id."),
         platform: z.string().optional().describe("Limit to a single platform name/alias (e.g. instagram, tiktok, youtube). Analytics are not available for X/Twitter, Discord or Slack."),
@@ -47,7 +47,7 @@ export function registerAnalyticsTools(server: McpServer, ctx: ServerContext): v
     {
       title: "Get social-account analytics",
       description:
-        "Get the analytics time-series (followers, impressions, likes, …) for a connected account on the given platform. Analytics are available on TIKTOK, YOUTUBE, INSTAGRAM, FACEBOOK, THREADS, REDDIT, PINTEREST, MASTODON, LINKEDIN, BLUESKY, GOOGLE_BUSINESS. Set `raw: true` for the unprocessed provider payload.",
+        "Get the analytics time-series (followers, impressions, likes, …) for a connected account on the given platform. Analytics are available on TIKTOK, YOUTUBE, INSTAGRAM, FACEBOOK, THREADS, REDDIT, PINTEREST, MASTODON, LINKEDIN, BLUESKY, GOOGLE_BUSINESS. Set `raw: true` for the unprocessed provider payload. Reads what bundle.social last collected; refresh_analytics fetches new numbers.",
       inputSchema: {
         platform: z.string().min(1).describe("Platform name/alias."),
         teamId: teamIdSchema,
@@ -70,7 +70,7 @@ export function registerAnalyticsTools(server: McpServer, ctx: ServerContext): v
     "get_bulk_post_analytics",
     {
       title: "Get analytics for multiple posts",
-      description: "Get analytics for up to 60 posts in one request (paginated, 20 per page) for a single platform.",
+      description: "Get analytics for up to 60 posts in one request (paginated, 20 per page) for a single platform. Reads what bundle.social last collected; refresh_analytics fetches new numbers.",
       inputSchema: {
         postIds: z.array(z.string().min(1)).min(1).max(60).describe("Post ids (max 60)."),
         platform: z.string().min(1).describe("Platform name/alias the posts belong to."),
@@ -131,7 +131,7 @@ export function registerAnalyticsTools(server: McpServer, ctx: ServerContext): v
     {
       title: "Get analytics summary",
       description:
-        "Organization-level analytics summary: posts/comments/uploads usage quotas for the organization, plus the latest analytics snapshot (followers, impressions, likes, …) for each connected integration on the team. Use `from`/`to` to select the snapshot from a date range.",
+        "Organization-level analytics summary: posts/comments/uploads usage quotas for the organization, plus the latest analytics snapshot (followers, impressions, likes, …) for each connected integration on the team. Use `from`/`to` to select the snapshot from a date range. Reads what bundle.social last collected; refresh_analytics fetches new numbers.",
       inputSchema: {
         teamId: teamIdSchema,
         from: z.string().optional().describe("Start of the range used to select analytics snapshots (ISO 8601)."),
