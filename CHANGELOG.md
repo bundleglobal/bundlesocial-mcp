@@ -1,3 +1,10 @@
+# [1.13.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.12.1...v1.13.0) (2026-12-04)
+
+
+### Features
+
+* dedicated helper tools when the generic dispatchers are off ([#18](https://github.com/bundleglobal/bundlesocial-mcp/issues/18)) ([404f85c](https://github.com/bundleglobal/bundlesocial-mcp/commit/404f85c32b72d1144c6054aa33cf1fad23aaa3a9))
+
 ## [1.12.1](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.12.0...v1.12.1) (2026-12-02)
 
 
