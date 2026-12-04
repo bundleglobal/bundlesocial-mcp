@@ -598,6 +598,10 @@ describe("directory requirements", () => {
     expect(names).toEqual(expect.arrayContaining(["get_reddit_flairs", "get_youtube_categories", "get_tiktok_ad_authorization"]));
     const flairs = tools.find((tool) => tool.name === "get_reddit_flairs");
     expect(flairs?.annotations?.readOnlyHint).toBe(true);
+    // ChatGPT's scan flags a helper that reaches a platform without openWorldHint.
+    for (const tool of tools) {
+      if (/^get_(reddit|youtube|linkedin|instagram|gbp|tiktok)_/.test(tool.name)) expect(tool.annotations?.openWorldHint).toBe(true);
+    }
     expect(flairs?.inputSchema.required).toEqual(["subreddit"]);
     // No description or instruction may point at a tool this client doesn't have.
     const text = JSON.stringify(tools) + (client.getInstructions() ?? "");

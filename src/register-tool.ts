@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { z, ZodRawShape } from "zod";
 import { errorResult, type ToolResult } from "./errors";
+import { dedicatedHelperName, INTEGRATION_TOOLS } from "./integration-tools";
 
 type InferShape<Shape extends ZodRawShape> = { [K in keyof Shape]: z.infer<Shape[K]> };
 
@@ -40,6 +41,8 @@ export const OPEN_WORLD_TOOLS = new Set([
   "upload_media",
   "create_post_csv_import",
   "call_api_action",
+  // The get_* helpers (ChatGPT tool set) query the platforms live.
+  ...INTEGRATION_TOOLS.map((tool) => dedicatedHelperName(tool.id)),
 ]);
 
 /** Every hint as an explicit boolean, as both the Claude and ChatGPT directories require. */
