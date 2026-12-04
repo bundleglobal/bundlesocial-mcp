@@ -588,6 +588,32 @@ describe("directory requirements", () => {
     expect(names).not.toContain("search_api_actions");
     expect(names).toContain("create_post");
   });
+
+  it("exposes each integration helper as its own tool when apiActions is false", async () => {
+    const client = await connect({ apiActions: false });
+    const { tools } = await client.listTools();
+    const names = tools.map((tool) => tool.name);
+    expect(names).not.toContain("list_integration_tools");
+    expect(names).not.toContain("trigger_integration_tool");
+    expect(names).toEqual(expect.arrayContaining(["get_reddit_flairs", "get_youtube_categories", "get_tiktok_ad_authorization"]));
+    const flairs = tools.find((tool) => tool.name === "get_reddit_flairs");
+    expect(flairs?.annotations?.readOnlyHint).toBe(true);
+    expect(flairs?.inputSchema.required).toEqual(["subreddit"]);
+    // No description or instruction may point at a tool this client doesn't have.
+    const text = JSON.stringify(tools) + (client.getInstructions() ?? "");
+    for (const gone of ["trigger_integration_tool", "list_integration_tools", "search_api_actions", "call_api_"]) {
+      expect(text).not.toContain(gone);
+    }
+
+    sdk.misc.miscRedditGetSubredditFlairs.mockResolvedValueOnce({ items: [{ id: "f1" }] });
+    const { json } = await callTool(client, "get_reddit_flairs", { subreddit: "r/test" });
+    expect(json).toEqual({ items: [{ id: "f1" }] });
+    expect(sdk.misc.miscRedditGetSubredditFlairs).toHaveBeenCalledWith({ teamId: "team_test", subreddit: "r/test" });
+
+    const reference = await callTool(client, "describe_platform", { platform: "reddit" });
+    expect(JSON.stringify(reference.json)).toContain("get_reddit_flairs");
+    expect(JSON.stringify(reference.json)).not.toContain("trigger_integration_tool");
+  });
 });
 
 describe("upload links", () => {

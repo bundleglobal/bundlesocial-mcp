@@ -176,6 +176,13 @@ export const INTEGRATION_TOOLS: IntegrationTool[] = [
   },
 ];
 
+/** "reddit:flairs" → "get_reddit_flairs": the helper as its own tool, for clients that refuse generic dispatchers. */
+export const dedicatedHelperName = (id: string) => `get_${id.replace(/[:-]/g, "_")}`;
+
+/** Points text (or JSON, where the quotes are escaped) that names a helper through trigger_integration_tool at its dedicated tool instead. */
+export const rewriteHelperRefs = (text: string) =>
+  text.replace(/trigger_integration_tool method \\?"([a-z]+:[a-z-]+)\\?"/g, (_match, id: string) => dedicatedHelperName(id));
+
 export function listIntegrationTools() {
   return INTEGRATION_TOOLS.map((tool) => ({
     method: tool.id,

@@ -19,8 +19,9 @@ export interface CreateServerOptions {
   /** Register only tools marked `readOnlyHint` (a read-only OAuth connection). */
   readOnly?: boolean;
   /**
-   * Register search_api_actions, call_api_read and call_api_action, which reach the whole API. Default true.
-   * Directories that don't accept generic API tools (ChatGPT) can turn them off.
+   * Register the generic dispatchers: search_api_actions, call_api_read, call_api_action, and
+   * list/trigger_integration_tool. Default true. When false (ChatGPT, which refuses generic tools),
+   * each integration helper becomes its own get_* tool and the whole-API tools are left out.
    */
   apiActions?: boolean;
 }
@@ -46,8 +47,10 @@ const INSTRUCTIONS =
   "create_post / schedule_post target platforms by name (x, tiktok, instagram, youtube, facebook, threads, linkedin, pinterest, reddit, mastodon, discord, slack, gbp) or by integration id; platform-required fields (Reddit `sr`, Pinterest `boardName`, TikTok `privacy`, YouTube `madeForKids`/`privacyStatus`) go under `platformSettings` keyed by platform. " +
   "describe_platform returns the exact per-platform `data.<PLATFORM>` field schema for posts and comments; the same fields are documented at https://docs.bundle.social/api-reference/platform-parameters. " +
   "Team-scoped tools take an optional `teamId` (a team id or exact team name), resolved automatically when the organization has one team or a default team is configured; an organization may have many teams, one per client. " +
-  "search_api_actions reaches every other public API endpoint (editing or deleting published posts per platform, YouTube playlists, Google Business profile and reviews, Facebook recommendations, direct messages, automations, credits); run them with call_api_read or call_api_action. " +
   "Errors come back as { error: { code, message, details } } with isError: true.";
+
+const API_ACTIONS_NOTE =
+  " search_api_actions reaches every other public API endpoint (editing or deleting published posts per platform, YouTube playlists, Google Business profile and reviews, Facebook recommendations, direct messages, automations, credits); run them with call_api_read or call_api_action.";
 
 const HOSTED_NOTE =
   " This server runs remotely and cannot read local file paths: media and CSV sources must be public https:// URLs. For a file on the user's device, create_upload_link returns a link the user opens to add it; a client with a shell can instead call init_large_upload, PUT the bytes to the returned url (for example with curl --upload-file), then call finalize_large_upload.";
@@ -55,6 +58,8 @@ const HOSTED_NOTE =
 /** Build an MCP server exposing the bundle.social tools. Transport-agnostic. */
 export function createServer(options: CreateServerOptions): McpServer {
   const mode: ServerMode = options.mode ?? "stdio";
+  const apiActions = options.apiActions ?? true;
+  const instructions = INSTRUCTIONS + (apiActions ? API_ACTIONS_NOTE : "") + (mode === "hosted" ? HOSTED_NOTE : "");
   const server = new McpServer(
     {
       name: "bundlesocial",
@@ -69,7 +74,7 @@ export function createServer(options: CreateServerOptions): McpServer {
     },
     {
       capabilities: { tools: {} },
-      instructions: mode === "hosted" ? INSTRUCTIONS + HOSTED_NOTE : INSTRUCTIONS,
+      instructions,
     },
   );
 
@@ -79,7 +84,8 @@ export function createServer(options: CreateServerOptions): McpServer {
     mode,
     auth: options.auth ?? "api-key",
     defaultTeamId: options.defaultTeamId,
+    dedicatedHelpers: !apiActions,
   };
-  registerAllTools(options.readOnly ? readOnlyView(server) : server, ctx, { apiActions: options.apiActions ?? true });
+  registerAllTools(options.readOnly ? readOnlyView(server) : server, ctx, { apiActions });
   return server;
 }

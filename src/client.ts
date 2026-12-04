@@ -17,6 +17,8 @@ export interface ServerContext {
   auth: AuthMethod;
   /** Team id from BUNDLESOCIAL_TEAM_ID / --team-id, if configured. */
   defaultTeamId?: string;
+  /** Each integration helper is its own get_* tool instead of list/trigger_integration_tool (ChatGPT). */
+  dedicatedHelpers?: boolean;
 }
 
 export type TeamListItem = TeamGetListResponse["items"][number];
