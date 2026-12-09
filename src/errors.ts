@@ -55,9 +55,20 @@ export interface ToolResult {
   isError?: boolean;
 }
 
+// A bundle.social user (e.g. a team's createdBy) carries login details no tool needs: keep who it is, drop the rest.
+const isUserRecord = (value: Record<string, unknown>) => "externalId" in value && "email" in value && "role" in value;
+
+function minimizeUsers(_key: string, value: unknown) {
+  if (value && typeof value === "object" && !Array.isArray(value) && isUserRecord(value as Record<string, unknown>)) {
+    const { id, firstName, lastName } = value as Record<string, unknown>;
+    return { id, firstName, lastName };
+  }
+  return value;
+}
+
 /** Wrap a value as a successful tool result (pretty JSON in a text block). */
 export function jsonResult(data: unknown): ToolResult {
-  return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: "text", text: JSON.stringify(data, minimizeUsers, 2) }] };
 }
 
 /** Wrap an error as a tool error result with the `{ error: { code, message, details? } }` envelope. */
