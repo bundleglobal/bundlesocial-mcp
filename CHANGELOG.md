@@ -1,3 +1,10 @@
+## [1.13.4](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.3...v1.13.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* add icons to the MCP Registry manifest ([#24](https://github.com/bundleglobal/bundlesocial-mcp/issues/24)) ([db2e8c6](https://github.com/bundleglobal/bundlesocial-mcp/commit/db2e8c62aa019bc7dae85f66028ebf0c0a85c819))
+
 ## [1.13.3](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.2...v1.13.3) (2026-12-04)
 
 
