@@ -9,6 +9,22 @@
     "source": "github"
   },
   "websiteUrl": "https://bundle.social",
+  "icons": [
+    {
+      "src": "https://mcp.bundle.social/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    },
+    {
+      "src": "https://mcp.bundle.social/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "180x180"
+      ]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
