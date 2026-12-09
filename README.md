@@ -285,12 +285,8 @@ Releases are automated with [semantic-release](https://semantic-release.gitbook.
 ## Publishing & registries
 
 - **npm** — published as [`bundlesocial-mcp`](https://www.npmjs.com/package/bundlesocial-mcp) (via semantic-release; `package.json` carries `"mcpName": "io.github.bundleglobal/bundlesocial-mcp"` so the registry can verify ownership).
-- **Official MCP registry** — [`server.json`](./server.json) is the registry manifest. Publish with the [`mcp-publisher`](https://github.com/modelcontextprotocol/registry) CLI after `npm publish`:
-  ```bash
-  npx -y @modelcontextprotocol/publisher login github
-  npx -y @modelcontextprotocol/publisher publish
-  ```
-- **Anthropic connector directory** — submit via the form at https://modelcontextprotocol.io / the Anthropic connectors directory once it's on the public registry.
+- **Official MCP registry** — [`server.json`](./server.json) is the registry manifest. The `mcp-registry` workflow publishes it after every release (GitHub OIDC, no token), and skips a version the registry already has. Run it by hand from the Actions tab to publish again.
+- **Claude and ChatGPT directories** — the hosted server is submitted to both.
 - **awesome-mcp-servers** — open a PR adding `bundlesocial-mcp` under the relevant category (social media / automation).
 
 ## License
