@@ -1422,3 +1422,27 @@ describe("isPrivateAddress", () => {
     expect(isPrivateAddress(address)).toBe(expected);
   });
 });
+
+describe("jsonResult", () => {
+  it("keeps only id and name of a bundle.social user", async () => {
+    const { jsonResult } = await import("../src/errors");
+    const team = {
+      id: "team_1",
+      name: "Acme",
+      createdBy: {
+        id: "user_1",
+        externalId: "auth-uuid",
+        email: "owner@example.com",
+        emailVerified: "2026-01-01T00:00:00.000Z",
+        firstName: "Ada",
+        lastName: "Lovelace",
+        role: "CUSTOMER",
+      },
+      // A social account's platform id is also called externalId and must stay.
+      socialAccounts: [{ id: "sa_1", externalId: "1789", username: "acme" }],
+    };
+    const parsed = JSON.parse(jsonResult({ items: [team] }).content[0].text);
+    expect(parsed.items[0].createdBy).toEqual({ id: "user_1", firstName: "Ada", lastName: "Lovelace" });
+    expect(parsed.items[0].socialAccounts[0].externalId).toBe("1789");
+  });
+});
