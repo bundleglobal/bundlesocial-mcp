@@ -1,3 +1,10 @@
+## [1.13.5](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.4...v1.13.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* return only id and name for bundle.social users in tool results ([#25](https://github.com/bundleglobal/bundlesocial-mcp/issues/25)) ([5bbf9f0](https://github.com/bundleglobal/bundlesocial-mcp/commit/5bbf9f0bff7def8dc590467acebe15bfbec05f44))
+
 ## [1.13.4](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.3...v1.13.4) (2026-12-09)
 
 

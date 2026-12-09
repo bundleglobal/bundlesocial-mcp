@@ -3,7 +3,7 @@
   "name": "io.github.bundleglobal/bundlesocial-mcp",
   "title": "bundle.social",
   "description": "Post, schedule, reply and analyze across 15 social platforms with bundle.social.",
-  "version": "1.13.4",
+  "version": "1.13.5",
   "repository": {
     "url": "https://github.com/bundleglobal/bundlesocial-mcp",
     "source": "github"
@@ -36,7 +36,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "bundlesocial-mcp",
-      "version": "1.13.4",
+      "version": "1.13.5",
       "transport": {
         "type": "stdio"
       },
