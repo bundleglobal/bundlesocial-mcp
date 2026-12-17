@@ -248,6 +248,13 @@ const POST: Record<Platform, OperationReference> = {
         required: false,
         notes: "Schedule directly in Meta's scheduler instead of publishing now; max 30 days ahead.",
       },
+      {
+        name: "isAiGenerated",
+        type: "boolean",
+        required: false,
+        notes:
+          "Facebook's AI disclosure, `type: REEL` only. For other posts, add the label after publishing with the Facebook post edit action (`isAiGenerated: true`).",
+      },
     ],
     example: { FACEBOOK: { type: "POST", text: "Look at this", link: "https://bundle.social" } },
   },
@@ -332,7 +339,7 @@ const POST: Record<Platform, OperationReference> = {
         name: "uploadIds",
         type: "string[]",
         required: false,
-        notes: "The video, or the photos for `type: IMAGE`. Video: MP4/MOV/WEBM, ≥540p, portrait 9:16 recommended, up to ~10 min.",
+        notes: "The video, or the photos for `type: IMAGE`. Video: MP4/MOV/WEBM, ≥540p, portrait 9:16 recommended, up to 10 min, or up to 60 min if the account allows it (see the TikTok creator info `maxVideoPostDurationSec`).",
       },
       { name: "photoCoverIndex", type: "number", required: false, notes: "Which photo is the cover (for `type: IMAGE`)." },
       { name: "thumbnailOffset", type: "number (ms)", required: false, notes: "Frame to use as the video cover." },
