@@ -1,3 +1,10 @@
+# [1.14.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.5...v1.14.0) (2026-12-17)
+
+
+### Features
+
+* SDK 2.79.0, Facebook AI label after publishing, TikTok videos up to 60 min ([#29](https://github.com/bundleglobal/bundlesocial-mcp/issues/29)) ([fd27c49](https://github.com/bundleglobal/bundlesocial-mcp/commit/fd27c4973060c1bd311670a8c828eed18c28fde5))
+
 ## [1.13.5](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.4...v1.13.5) (2026-12-09)
 
 
