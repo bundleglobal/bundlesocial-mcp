@@ -1,0 +1,10 @@
+{
+  "name": "bundlesocial",
+  "displayName": "bundle.social",
+  "version": "1.0.0",
+  "description": "Publish and schedule posts, reply to comments and read analytics across 15 social networks.",
+  "author": { "name": "BUNDLE SP. Z O.O.", "url": "https://bundle.social" },
+  "homepage": "https://info.bundle.social/api-reference/mcp",
+  "repository": "https://github.com/bundleglobal/bundlesocial-mcp",
+  "license": "MIT"
+}

@@ -4,7 +4,9 @@ import { type ServerContext, resolveTeamId, teamIdSchema } from "../client";
 import { jsonResult } from "../errors";
 import {
   INTEGRATION_TOOLS,
+  TIKTOK_ADVERTISING_TERMS_URL,
   TIKTOK_AUTHORIZATION_DAYS,
+  tiktokAdTermsPending,
   dedicatedHelperName,
   listIntegrationTools,
   rewriteHelperRefs,
@@ -114,7 +116,7 @@ function registerGenericHelpers(server: McpServer, ctx: ServerContext): void {
 
 function registerTiktokAdAuthorization(server: McpServer, ctx: ServerContext): void {
   const description =
-    'Turn ad authorization of a public TikTok post on ("enable", accepts TikTok\'s Advertising Content Terms for the post), add days to its code or issue a new one after it was turned off ("extend"), or turn it off ("disable"; TikTok refuses while the post runs in an active Spark Ad). enable and extend return the Spark Ads code to share with an advertiser. Address the post with exactly one of postId (bundle.social post) or platformPostId (TikTok item_id). Read the current code with trigger_integration_tool method "tiktok:ad-authorization".';
+    'Turn ad authorization of a public TikTok post on ("enable"), add days to its code or issue a new one after it was turned off ("extend"), or turn it off ("disable"; TikTok refuses while the post runs in an active Spark Ad). enable and extend return the Spark Ads code to share with an advertiser. Turning it on agrees to TikTok\'s Advertising Content Terms of Service for that post on the user\'s behalf: enable does nothing until acceptAdvertisingTerms is true, which only the user can decide after seeing the terms and the post. Address the post with exactly one of postId (bundle.social post) or platformPostId (TikTok item_id). Read the current code with trigger_integration_tool method "tiktok:ad-authorization".';
   registerTool(
     server,
     "manage_tiktok_ad_authorization",
@@ -134,11 +136,21 @@ function registerTiktokAdAuthorization(server: McpServer, ctx: ServerContext): v
           .int()
           .optional()
           .describe(`enable/extend only: code validity in days, one of ${TIKTOK_AUTHORIZATION_DAYS.join(", ")}. Default 30.`),
+        acceptAdvertisingTerms: z
+          .boolean()
+          .optional()
+          .describe(
+            `enable only: true once the user has read TikTok's Advertising Content Terms of Service (${TIKTOK_ADVERTISING_TERMS_URL}) and agreed to them for this post. Never set it on the user's behalf.`,
+          ),
         teamId: teamIdSchema,
       },
       annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     },
-    async ({ action, teamId, ...params }) => {
+    async ({ action, teamId, acceptAdvertisingTerms, ...params }) => {
+      // Agreeing to TikTok's terms is the user's call, per post: without it enable only shows what it would accept.
+      if (action === "enable" && acceptAdvertisingTerms !== true) {
+        return jsonResult(tiktokAdTermsPending(params));
+      }
       const id = await resolveTeamId(ctx, teamId);
       return jsonResult(await runTiktokAdAuthorization(ctx.client, id, action, params));
     },

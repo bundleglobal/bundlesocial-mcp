@@ -875,6 +875,7 @@ describe("integration tool helpers", () => {
       action: "enable",
       platformPostId: "7300000000000000000",
       authorizationDays: 60,
+      acceptAdvertisingTerms: true,
     });
     expect(sdk.misc.miscTiktokEnableAdAuthorization).toHaveBeenCalledWith({
       requestBody: { teamId: "team_test", platformPostId: "7300000000000000000", authorizationDays: 60 },
@@ -900,8 +901,25 @@ describe("integration tool helpers", () => {
       action: "enable",
       postId: "post_1",
       authorizationDays: 14,
+      acceptAdvertisingTerms: true,
     });
     expect(days.json).toMatchObject({ error: { code: "INVALID_PARAMS" } });
+    expect(sdk.misc.miscTiktokEnableAdAuthorization).not.toHaveBeenCalled();
+  });
+
+  it("enabling TikTok ad authorization waits for the user to accept TikTok's terms", async () => {
+    const client = await connect();
+    const pending = await callTool(client, "manage_tiktok_ad_authorization", { action: "enable", postId: "post_1" });
+    expect(pending.json).toMatchObject({
+      status: "TERMS_NOT_ACCEPTED",
+      terms: { counterparty: "TikTok", url: expect.stringContaining("advertising-terms") },
+      post: { postId: "post_1" },
+    });
+    const viaApi = await callTool(client, "call_api_action", {
+      action: "misc.tiktok-enable-ad-authorization",
+      params: { postId: "post_1" },
+    });
+    expect(viaApi.json).toMatchObject({ error: { code: "USE_DEDICATED_TOOL" } });
     expect(sdk.misc.miscTiktokEnableAdAuthorization).not.toHaveBeenCalled();
   });
 

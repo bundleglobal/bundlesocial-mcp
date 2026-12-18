@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bundlesocial": {
+      "type": "http",
+      "url": "https://mcp.bundle.social"
+    }
+  }
+}
