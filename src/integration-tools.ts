@@ -18,6 +18,18 @@ export interface IntegrationTool {
 }
 
 export const TIKTOK_AUTHORIZATION_DAYS = [7, 30, 60, 180, 365] as const;
+export const TIKTOK_ADVERTISING_TERMS_URL = "https://ads.tiktok.com/i18n/official/policy/advertising-terms";
+
+/** What enabling ad authorization would agree to, returned instead of calling TikTok until the user accepts. */
+export function tiktokAdTermsPending(params: Record<string, unknown>) {
+  return {
+    status: "TERMS_NOT_ACCEPTED",
+    message:
+      "Turning on ad authorization agrees to TikTok's Advertising Content Terms of Service for this post. Nothing was changed. Show the user the terms and the post; enable runs only with acceptAdvertisingTerms: true after they agree.",
+    terms: { name: "TikTok Advertising Content Terms of Service", counterparty: "TikTok", url: TIKTOK_ADVERTISING_TERMS_URL },
+    post: { postId: params.postId ?? null, platformPostId: params.platformPostId ?? null },
+  };
+}
 type TiktokAuthorizationDays = (typeof TIKTOK_AUTHORIZATION_DAYS)[number];
 
 /** The TikTok post is addressed by exactly one of `postId` (bundle.social) or `platformPostId` (TikTok item_id). */

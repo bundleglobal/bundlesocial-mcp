@@ -83,6 +83,13 @@ export function registerApiTools(server: McpServer, ctx: ServerContext): void {
       if (found.readOnly) {
         throw new McpToolError("READ_ONLY_ACTION", `"${found.id}" only reads data. Run it with call_api_read.`);
       }
+      // Accepts TikTok's terms for the user, so it goes through the tool that asks for their agreement.
+      if (found.id === "misc.tiktok-enable-ad-authorization") {
+        throw new McpToolError(
+          "USE_DEDICATED_TOOL",
+          'Turning on TikTok ad authorization agrees to TikTok\'s terms for the user. Use manage_tiktok_ad_authorization with action "enable".',
+        );
+      }
       return jsonResult(await runApiAction(ctx.client, found, params ?? {}, resolveTeam));
     },
   );

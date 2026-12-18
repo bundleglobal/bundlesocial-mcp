@@ -9,7 +9,7 @@ It's a thin wrapper over the official [`bundlesocial`](https://www.npmjs.com/pac
 The same tools run at `https://mcp.bundle.social` (Streamable HTTP). Add that URL to your client and sign in with your bundle.social account: nothing to install and no API key to copy. You choose **Full access** or **Read only** and can disconnect the app any time in [Connected apps](https://bundle.social/dashboard/organization/connected-apps).
 
 - **Claude** (claude.ai, Desktop, mobile): Customize → Connectors → + Add → Add custom connector, URL `https://mcp.bundle.social`, then Connect.
-- **ChatGPT**: Settings → Apps & Connectors → Developer mode, create an app with URL `https://mcp.bundle.social` and Authentication OAuth, then Connect.
+- **ChatGPT** (web): Plugins → + → Add custom MCP server, URL `https://mcp.bundle.social` and Authentication OAuth, then install the plugin and sign in.
 - **Claude Code**: `claude mcp add --transport http bundlesocial https://mcp.bundle.social`, then `/mcp` → Authenticate.
 - **Cursor**: `{ "mcpServers": { "bundlesocial": { "url": "https://mcp.bundle.social" } } }` in `~/.cursor/mcp.json`, then Connect in Cursor Settings → MCP.
 - **Codex**: `[mcp_servers.bundlesocial]` with `url = "https://mcp.bundle.social"` in `~/.codex/config.toml`, then `codex mcp login bundlesocial`.
@@ -17,6 +17,19 @@ The same tools run at `https://mcp.bundle.social` (Streamable HTTP). Add that UR
 For scripts, scheduled agents and clients without sign-in, send an API key instead (see [Hosted server with an API key](#hosted-server-with-an-api-key)). Setup for every client: <https://info.bundle.social/api-reference/mcp>.
 
 Run it locally (`npx bundlesocial-mcp`, below) when the agent needs to read files from your disk.
+
+## What the tools can do
+
+Most tools only read. The ones below act on your accounts, in plain words:
+
+- **Publish:** post or schedule posts on your connected social accounts (`create_post`, `schedule_post`, `update_post`, `retry_post`, `create_post_csv_import`). Posts are public on the platform.
+- **Send:** post comments and replies under posts (`create_comment`, `update_comment`, `retry_comment`). Through `call_api_action` it can also send direct messages in Instagram and Facebook conversations.
+- **Delete:** delete posts, comments, media, imported posts and teams (`delete_post`, `delete_comment`, `delete_media`, `delete_media_many`, `delete_imported_posts`, `delete_team`), hide or delete comments on the platform (`act_on_imported_comment`), and through `call_api_action` delete published posts on the platform and edit or delete Discord and Slack messages.
+- **Pay:** posting to X (Twitter) is pay-per-use and draws on your prepaid bundle.social credits. `quote_billable_usage` shows the price and `get_credit_balance` the balance first. No tool charges a card or adds funds.
+- **Change access:** connect and disconnect social accounts (`connect_integration`, `disconnect_integration`), create a link that lets someone connect accounts to a team (`create_integration_portal_link`), copy accounts between teams (`copy_integration`), pick or clear a page or channel (`set_integration_channel`, `unset_integration_channel`), create, rename and delete teams, turn direct messages on or off for an account (`call_api_action`), and give an advertiser a code to run a TikTok post as an ad (`manage_tiktok_ad_authorization`).
+- **Accept terms:** turning on TikTok ad authorization agrees to TikTok's Advertising Content Terms of Service for that post. `manage_tiktok_ad_authorization` does nothing until `acceptAdvertisingTerms` is true, which the user sets after seeing the terms and the post. Accepting an Instagram collaboration invite (`call_api_action`) makes your account a co-author of another account's post. No tool signs documents.
+
+Every tool above is marked with `destructiveHint`, so clients ask before each call. With **Read only** access, none of them is available. Nothing runs on its own: each action is a call the AI client makes in your conversation.
 
 ## Prerequisites (local server)
 
@@ -286,7 +299,8 @@ Releases are automated with [semantic-release](https://semantic-release.gitbook.
 
 - **npm** — published as [`bundlesocial-mcp`](https://www.npmjs.com/package/bundlesocial-mcp) (via semantic-release; `package.json` carries `"mcpName": "io.github.bundleglobal/bundlesocial-mcp"` so the registry can verify ownership).
 - **Official MCP registry** — [`server.json`](./server.json) is the registry manifest. The `mcp-registry` workflow publishes it after every release (GitHub OIDC, no token), and skips a version the registry already has. Run it by hand from the Actions tab to publish again.
-- **Claude and ChatGPT directories** — the hosted server is submitted to both.
+- **Claude directory** — [`claude-plugin/`](./claude-plugin) is the listing the Claude directory reads (manifest in `.claude-plugin/plugin.json`, server address in `.mcp.json`, description in `README.md`). In the submission form, set the plugin path to `claude-plugin`.
+- **ChatGPT directory** — the hosted server is submitted as a plugin at `https://mcp.bundle.social/chatgpt`.
 - **awesome-mcp-servers** — open a PR adding `bundlesocial-mcp` under the relevant category (social media / automation).
 
 ## License
