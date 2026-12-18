@@ -1,3 +1,10 @@
+## [1.14.1](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.14.0...v1.14.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* ask the user before accepting TikTok's terms, describe what tools can do ([#30](https://github.com/bundleglobal/bundlesocial-mcp/issues/30)) ([ecd0975](https://github.com/bundleglobal/bundlesocial-mcp/commit/ecd0975f397795e498c82aea6890d9fe97b93fe9))
+
 # [1.14.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.13.5...v1.14.0) (2026-12-17)
 
 
