@@ -1,3 +1,10 @@
+# [1.15.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.14.1...v1.15.0) (2026-12-21)
+
+
+### Features
+
+* SDK 2.80.0, Instagram caption polls ([#31](https://github.com/bundleglobal/bundlesocial-mcp/issues/31)) ([26ac714](https://github.com/bundleglobal/bundlesocial-mcp/commit/26ac7142beca082d464d78cee5eae1faa3b3987f))
+
 ## [1.14.1](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.14.0...v1.14.1) (2026-12-18)
 
 
