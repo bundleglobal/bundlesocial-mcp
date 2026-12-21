@@ -320,6 +320,19 @@ const POST: Record<Platform, OperationReference> = {
         notes: 'Reels only — get an audio_id from trigger_integration_tool method "instagram:audio". Volumes 0–100.',
       },
       { name: "isAiGenerated", type: "boolean", required: false, notes: "Adds Instagram's AI content label." },
+      {
+        name: "poll",
+        type: "{ optionA: string, optionB: string, optionC?: string, optionD?: string }",
+        required: false,
+        notes:
+          "Caption poll: 2–4 options, 1–25 chars each. `text` is the question, so it is required. Feed photos, carousels and Reels, not Stories. Accounts connected via Facebook Login only. Cannot be changed after publishing.",
+      },
+      {
+        name: "isPollDurationExtended",
+        type: "boolean",
+        required: false,
+        notes: "Keep the poll open longer than Instagram's default voting time. Only together with `poll`.",
+      },
     ],
     example: { INSTAGRAM: { type: "REEL", text: "BTS", shareToFeed: true, thumbnailOffset: 1500 } },
   },
