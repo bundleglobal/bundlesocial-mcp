@@ -8,8 +8,8 @@ It's a thin wrapper over the official [`bundlesocial`](https://www.npmjs.com/pac
 
 The same tools run at `https://mcp.bundle.social` (Streamable HTTP). Add that URL to your client and sign in with your bundle.social account: nothing to install and no API key to copy. You choose **Full access** or **Read only** and can disconnect the app any time in [Connected apps](https://bundle.social/dashboard/organization/connected-apps).
 
-- **Claude** (claude.ai, Desktop, mobile): Customize → Connectors → + Add → Add custom connector, URL `https://mcp.bundle.social`, then Connect.
-- **ChatGPT** (web): Plugins → + → Add custom MCP server, URL `https://mcp.bundle.social` and Authentication OAuth, then install the plugin and sign in.
+- **Claude** (claude.ai, Desktop, Cowork, mobile): open [bundle.social in the Claude directory](https://claude.ai/directory/connectors/bundlesocial) and click Connect.
+- **ChatGPT**: open [bundle.social in the plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b12f7f6f8b08191b3db2d7db08151b1) and click Connect.
 - **Claude Code**: `claude mcp add --transport http bundlesocial https://mcp.bundle.social`, then `/mcp` → Authenticate.
 - **Cursor**: `{ "mcpServers": { "bundlesocial": { "url": "https://mcp.bundle.social" } } }` in `~/.cursor/mcp.json`, then Connect in Cursor Settings → MCP.
 - **Codex**: `[mcp_servers.bundlesocial]` with `url = "https://mcp.bundle.social"` in `~/.codex/config.toml`, then `codex mcp login bundlesocial`.
@@ -300,7 +300,7 @@ Releases are automated with [semantic-release](https://semantic-release.gitbook.
 - **npm** — published as [`bundlesocial-mcp`](https://www.npmjs.com/package/bundlesocial-mcp) (via semantic-release; `package.json` carries `"mcpName": "io.github.bundleglobal/bundlesocial-mcp"` so the registry can verify ownership).
 - **Official MCP registry** — [`server.json`](./server.json) is the registry manifest. The `mcp-registry` workflow publishes it after every release (GitHub OIDC, no token), and skips a version the registry already has. Run it by hand from the Actions tab to publish again.
 - **Claude directory** — [`claude-plugin/`](./claude-plugin) is the listing the Claude directory reads (manifest in `.claude-plugin/plugin.json`, server address in `.mcp.json`, description in `README.md`). In the submission form, set the plugin path to `claude-plugin`.
-- **ChatGPT directory** — the hosted server is submitted as a plugin at `https://mcp.bundle.social/chatgpt`.
+- **ChatGPT directory** — [live](https://chatgpt.com/plugins/plugin_asdk_app_6b12f7f6f8b08191b3db2d7db08151b1), served from `https://mcp.bundle.social/chatgpt`.
 - **awesome-mcp-servers** — open a PR adding `bundlesocial-mcp` under the relevant category (social media / automation).
 
 ## License
