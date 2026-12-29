@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import pkg from "../package.json";
 import { type AuthMethod, type ServerContext, type ServerMode, DEFAULT_API_URL, createClient } from "./client";
+import { WRITE_ACCESS_TOOLS } from "./register-tool";
 import { registerAllTools } from "./tools";
 
 export const VERSION: string = pkg.version;
@@ -16,7 +17,7 @@ export interface CreateServerOptions {
   clientId?: string;
   /** "oauth" when `apiKey` is a credential minted for an OAuth connection; changes check_setup's wording. Default "api-key". */
   auth?: AuthMethod;
-  /** Register only tools marked `readOnlyHint` (a read-only OAuth connection). */
+  /** Register only tools a read-only OAuth connection can call: `readOnlyHint` ones, minus `WRITE_ACCESS_TOOLS`. */
   readOnly?: boolean;
   /**
    * Register the generic dispatchers: search_api_actions, call_api_read, call_api_action, and
@@ -33,7 +34,7 @@ function readOnlyView(server: McpServer): McpServer {
       if (property === "registerTool") {
         const register = target.registerTool.bind(target) as (...args: unknown[]) => unknown;
         return (name: string, config: { annotations?: { readOnlyHint?: boolean } }, handler: unknown) =>
-          config?.annotations?.readOnlyHint ? register(name, config, handler) : undefined;
+          config?.annotations?.readOnlyHint && !WRITE_ACCESS_TOOLS.has(name) ? register(name, config, handler) : undefined;
       }
       const value = Reflect.get(target, property, receiver);
       return typeof value === "function" ? value.bind(target) : value;
