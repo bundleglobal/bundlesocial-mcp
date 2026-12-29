@@ -1,3 +1,10 @@
+# [1.16.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.15.0...v1.16.0) (2026-12-29)
+
+
+### Features
+
+* posting queue, post validation and older posts in imports ([#33](https://github.com/bundleglobal/bundlesocial-mcp/issues/33)) ([6cb8bfd](https://github.com/bundleglobal/bundlesocial-mcp/commit/6cb8bfdd46aadd2f508e3ec273d71d88a32067a3))
+
 # [1.15.0](https://github.com/bundleglobal/bundlesocial-mcp/compare/v1.14.1...v1.15.0) (2026-12-21)
 
 
