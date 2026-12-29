@@ -28,6 +28,7 @@ Most tools only read. The ones below act on your accounts, in plain words:
 - **Pay:** posting to X (Twitter) is pay-per-use and draws on your prepaid bundle.social credits. `quote_billable_usage` shows the price and `get_credit_balance` the balance first. No tool charges a card or adds funds.
 - **Change access:** connect and disconnect social accounts (`connect_integration`, `disconnect_integration`), create a link that lets someone connect accounts to a team (`create_integration_portal_link`), copy accounts between teams (`copy_integration`), pick or clear a page or channel (`set_integration_channel`, `unset_integration_channel`), create, rename and delete teams, turn direct messages on or off for an account (`call_api_action`), and give an advertiser a code to run a TikTok post as an ad (`manage_tiktok_ad_authorization`).
 - **Accept terms:** turning on TikTok ad authorization agrees to TikTok's Advertising Content Terms of Service for that post. `manage_tiktok_ad_authorization` does nothing until `acceptAdvertisingTerms` is true, which the user sets after seeing the terms and the post. Accepting an Instagram collaboration invite (`call_api_action`) makes your account a co-author of another account's post. No tool signs documents.
+- **Change the schedule:** replace a team's weekly publishing slots (`set_posting_queue`). Posts that are already scheduled keep their dates.
 
 Every tool above is marked with `destructiveHint`, so clients ask before each call. With **Read only** access, none of them is available. Nothing runs on its own: each action is a call the AI client makes in your conversation.
 
@@ -89,11 +90,13 @@ Team-scoped tools take an optional `teamId`, either a team id or the exact team 
 | Tool | Description |
 |---|---|
 | `create_post` | Publish a post immediately (or save as a draft) to one or more integrations. |
-| `schedule_post` | Schedule a post for a future ISO-8601 date/time. |
+| `schedule_post` | Schedule a post for a future ISO-8601 date/time, or with `addToQueue: true` for the next free slot of the posting queue. |
+| `validate_post` | Check a post without creating it: every platform's first problem at once. Takes `uploadIds` instead of `media`. Not available with **Read only** access. |
+| `get_posting_queue` / `set_posting_queue` | Read or replace the team's weekly publishing slots. |
 | `list_posts` | List recent posts with filters (status, platform, date range, query). |
 | `get_post` | Fetch one post by id. |
 | `delete_post` | Delete a post by id (destructive). |
-| `update_post` | Update an existing post — only the fields you pass change; reuses the post's platforms when changing content without `platforms`. |
+| `update_post` | Update an existing post — only the fields you pass change; reuses the post's platforms when changing content without `platforms`. `addToQueue: true` moves it to the next free queue slot. |
 | `retry_post` | Re-attempt a post that ended in `ERROR`. |
 | `get_post_by_reference_key` | Fetch a post by the `referenceKey` set on it, instead of its bundle.social id. |
 | `list_reconnect_candidates` / `reconnect_posts` | List draft/scheduled posts that lost their social account after a disconnect, and reattach them to the newly connected account. |
@@ -126,7 +129,7 @@ Team-scoped tools take an optional `teamId`, either a team id or the exact team 
 
 | Tool | Description |
 |---|---|
-| `create_post_import` | Start an async import of an account's recent posts (post history) into bundle.social. Platforms: FACEBOOK, INSTAGRAM, THREADS, TIKTOK, YOUTUBE, LINKEDIN, PINTEREST, REDDIT, MASTODON, BLUESKY, TWITTER, SNAPCHAT. |
+| `create_post_import` | Start an async import of an account's recent posts (post history) into bundle.social. Platforms: FACEBOOK, INSTAGRAM, THREADS, TIKTOK, YOUTUBE, LINKEDIN, PINTEREST, REDDIT, MASTODON, BLUESKY, TWITTER, SNAPCHAT. `includeOlder: true` reads past posts that are already imported. |
 | `list_post_imports` / `get_post_import` | List / fetch post-history import jobs. |
 | `list_imported_posts` | List imported posts (with analytics) for an account on a platform. |
 | `delete_imported_posts` | Bulk-delete imported posts and their analytics (destructive). |

@@ -25,11 +25,15 @@ export function registerPostImportTools(server: McpServer, ctx: ServerContext): 
         importCarousels: z.boolean().optional().describe("Include carousel/album posts (Instagram)."),
         surface: z.enum(["PROFILE_GRID", "NON_GRID", "STORY", "ALL"]).optional().describe("Which surface to import from (Instagram)."),
         mediaType: z.enum(["VIDEO", "IMAGE"]).optional().describe("Restrict to one media type."),
+        includeOlder: z
+          .boolean()
+          .optional()
+          .describe("Read past the posts that are already imported, to reach older ones. Without it, an import stops after a run of known posts."),
         teamId: teamIdSchema,
       },
       annotations: { openWorldHint: true },
     },
-    async ({ platform, count, withAnalytics, importCarousels, surface, mediaType, teamId }) => {
+    async ({ platform, count, withAnalytics, importCarousels, surface, mediaType, includeOlder, teamId }) => {
       const id = await resolveTeamId(ctx, teamId);
       return jsonResult(
         await ctx.client.postImport.postImportCreate({
@@ -41,6 +45,7 @@ export function registerPostImportTools(server: McpServer, ctx: ServerContext): 
             ...(importCarousels !== undefined ? { importCarousels } : {}),
             ...(surface ? { surface } : {}),
             ...(mediaType ? { mediaType } : {}),
+            ...(includeOlder !== undefined ? { includeOlder } : {}),
           },
         }),
       );

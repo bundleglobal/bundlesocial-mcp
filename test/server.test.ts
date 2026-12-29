@@ -6,7 +6,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createServer } from "../src/server";
-import { DESTRUCTIVE_TOOLS } from "../src/register-tool";
+import { DESTRUCTIVE_TOOLS, WRITE_ACCESS_TOOLS } from "../src/register-tool";
 
 // --- bundlesocial mock -------------------------------------------------------
 
@@ -49,6 +49,9 @@ const mocks = vi.hoisted(() => {
       postDelete: vi.fn(),
       postUpdate: vi.fn(),
       postRetry: vi.fn(),
+      postValidate: vi.fn(),
+      postGetQueue: vi.fn(),
+      postSetQueue: vi.fn(),
     },
     comment: {
       commentCreate: vi.fn(),
@@ -245,6 +248,9 @@ describe("tool registry", () => {
         // posts
         "create_post",
         "schedule_post",
+        "validate_post",
+        "get_posting_queue",
+        "set_posting_queue",
         "list_posts",
         "get_post",
         "delete_post",
@@ -527,6 +533,68 @@ describe("schedule_post", () => {
     const { json, isError } = await callTool(client, "schedule_post", { content: "Soon", platforms: ["x"], date: "nope" });
     expect(isError).toBe(true);
     expect(json).toMatchObject({ error: { code: "INVALID_DATE" } });
+  });
+});
+
+describe("posting queue", () => {
+  it("schedule_post sends addToQueue instead of a date", async () => {
+    sdk.post.postCreate.mockResolvedValue({ id: "post_3" });
+    const client = await connect();
+    await callTool(client, "schedule_post", { content: "Soon", platforms: ["linkedin"], addToQueue: true });
+    const body = sdk.post.postCreate.mock.calls[0][0].requestBody;
+    expect(body).toMatchObject({ addToQueue: true, status: "SCHEDULED" });
+    expect(body).not.toHaveProperty("postDate");
+  });
+
+  it("schedule_post needs exactly one of date and addToQueue", async () => {
+    const client = await connect();
+    const base = { content: "Soon", platforms: ["linkedin"] };
+    for (const args of [base, { ...base, date: "2026-06-01T09:00:00Z", addToQueue: true }]) {
+      const { json, isError } = await callTool(client, "schedule_post", args);
+      expect(isError).toBe(true);
+      expect(json).toMatchObject({ error: { code: "INVALID_INPUT" } });
+    }
+    expect(sdk.post.postCreate).not.toHaveBeenCalled();
+  });
+
+  it("update_post moves a draft into the queue", async () => {
+    sdk.post.postUpdate.mockResolvedValue({ id: "post_1" });
+    const client = await connect();
+    await callTool(client, "update_post", { id: "post_1", addToQueue: true });
+    expect(sdk.post.postUpdate).toHaveBeenCalledWith({ id: "post_1", requestBody: { addToQueue: true, status: "SCHEDULED" } });
+    const { json, isError } = await callTool(client, "update_post", { id: "post_1", addToQueue: true, status: "DRAFT" });
+    expect(isError).toBe(true);
+    expect(json).toMatchObject({ error: { code: "INVALID_INPUT" } });
+  });
+
+  it("reads and replaces the slots", async () => {
+    const queue = { timezone: "Europe/Warsaw", slots: [{ day: "MONDAY", time: "09:00" }] };
+    sdk.post.postGetQueue.mockResolvedValue({ ...queue, nextSlots: [] });
+    sdk.post.postSetQueue.mockResolvedValue({ ...queue, nextSlots: [] });
+    const client = await connect();
+    await callTool(client, "get_posting_queue");
+    expect(sdk.post.postGetQueue).toHaveBeenCalledWith({ teamId: "team_test" });
+    await callTool(client, "set_posting_queue", queue);
+    expect(sdk.post.postSetQueue).toHaveBeenCalledWith({ teamId: "team_test", requestBody: queue });
+  });
+});
+
+describe("validate_post", () => {
+  it("checks the post with uploaded media and creates nothing", async () => {
+    sdk.post.postValidate.mockResolvedValue({ valid: false, errors: [{ platform: "TWITTER", path: null, message: "No account" }] });
+    const client = await connect();
+    const { json } = await callTool(client, "validate_post", { content: "Hi", platforms: ["x"], uploadIds: ["up_1"] });
+    const body = sdk.post.postValidate.mock.calls[0][0].requestBody;
+    expect(body).toMatchObject({
+      teamId: "team_test",
+      status: "SCHEDULED",
+      socialAccountTypes: ["TWITTER"],
+      data: { TWITTER: { text: "Hi", uploadIds: ["up_1"] } },
+    });
+    expect(typeof body.postDate).toBe("string");
+    expect(json).toMatchObject({ valid: false });
+    expect(sdk.post.postCreate).not.toHaveBeenCalled();
+    expect(sdk.upload.uploadCreateFromUrl).not.toHaveBeenCalled();
   });
 });
 
@@ -1109,8 +1177,8 @@ describe("post imports", () => {
     sdk.postImport.postImportRetryImport.mockResolvedValue({ id: "pi_1", status: "PENDING" });
     const client = await connect();
 
-    const { json } = await callTool(client, "create_post_import", { platform: "tiktok", count: 10, withAnalytics: true });
-    expect(sdk.postImport.postImportCreate).toHaveBeenCalledWith({ requestBody: { teamId: "team_test", socialAccountType: "TIKTOK", count: 10, withAnalytics: true } });
+    const { json } = await callTool(client, "create_post_import", { platform: "tiktok", count: 10, withAnalytics: true, includeOlder: true });
+    expect(sdk.postImport.postImportCreate).toHaveBeenCalledWith({ requestBody: { teamId: "team_test", socialAccountType: "TIKTOK", count: 10, withAnalytics: true, includeOlder: true } });
     expect(json).toMatchObject({ id: "pi_1" });
 
     await callTool(client, "list_post_imports", { platform: "tiktok" });
@@ -1326,7 +1394,8 @@ describe("tool annotations", () => {
     const all = (await (await connect()).listTools()).tools;
     const readOnly = (await (await connect({ readOnly: true })).listTools()).tools;
     expect(readOnly.length).toBeGreaterThan(0);
-    expect(readOnly.length).toBe(all.filter((t) => t.annotations?.readOnlyHint).length);
+    expect(readOnly.length).toBe(all.filter((t) => t.annotations?.readOnlyHint && !WRITE_ACCESS_TOOLS.has(t.name)).length);
+    expect(readOnly.find((t) => t.name === "validate_post")).toBeUndefined();
     expect(readOnly.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
     expect(readOnly.find((t) => t.name === "create_post")).toBeUndefined();
   });

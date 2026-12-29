@@ -41,6 +41,7 @@ export const OPEN_WORLD_TOOLS = new Set([
   "create_post_csv_import",
   "call_api_action",
   // Fetch from the platform now.
+  "validate_post",
   "check_integration_connection",
   "refresh_integration_channels",
   "refresh_integration_profile",
@@ -70,6 +71,7 @@ export const DESTRUCTIVE_TOOLS = new Set([
   "update_team",
   "set_integration_channel",
   "unset_integration_channel",
+  "set_posting_queue",
   // Posts publicly.
   "create_post",
   "schedule_post",
@@ -84,6 +86,9 @@ export const DESTRUCTIVE_TOOLS = new Set([
   // Any endpoint, deletes included.
   "call_api_action",
 ]);
+
+/** Tools that change nothing but call a POST endpoint, which the API refuses on a read-only connection. */
+export const WRITE_ACCESS_TOOLS = new Set(["validate_post"]);
 
 /** Every hint as an explicit boolean, as both the Claude and ChatGPT directories require. */
 export function explicitAnnotations(name: string, annotations: ToolConfig<ZodRawShape>["annotations"] = {}) {

@@ -6,6 +6,7 @@ import type {
   PostGetReconnectSocialAccountCandidatesData,
   PostReconnectSocialAccountData,
   PostUpdateData,
+  PostValidateData,
 } from "bundlesocial";
 import { type ServerContext, resolveTeamId, teamIdSchema } from "../client";
 import { McpToolError, jsonResult } from "../errors";
@@ -17,6 +18,7 @@ import { registerTool } from "../register-tool";
 type PostCreateBody = NonNullable<PostCreateData["requestBody"]>;
 type PostData = PostCreateBody["data"];
 type PostUpdateBody = NonNullable<PostUpdateData["requestBody"]>;
+type PostValidateBody = NonNullable<PostValidateData["requestBody"]>;
 type ReconnectPlatform = NonNullable<PostReconnectSocialAccountData["requestBody"]>["type"];
 type PostFirstComment = NonNullable<NonNullable<PostCreateBody["firstComment"]>>;
 
@@ -99,11 +101,28 @@ const dataSchema = z
 
 const titleSchema = z.string().min(1).optional().describe("Post title. Defaults to the first line of `content`. Also used as the YouTube video title.");
 
+const addToQueueSchema = z
+  .boolean()
+  .optional()
+  .describe(
+    "Schedule the post at the next free slot of the team's posting queue instead of a date. The team needs slots first, see get_posting_queue.",
+  );
+
+/** A post goes out either at a date or at the next queue slot. */
+function resolveWhen(date: string | undefined, addToQueue: boolean | undefined): { postDate: string } | { addToQueue: true } {
+  if (date && addToQueue) throw new McpToolError("INVALID_INPUT", "Pass either `date` or `addToQueue`, not both.");
+  if (addToQueue) return { addToQueue: true };
+  if (!date) throw new McpToolError("INVALID_INPUT", "Pass `date`, or `addToQueue: true` to use the team's posting queue.");
+  return { postDate: toIsoDate(date, "date") };
+}
+
 interface ComposeArgs {
   teamId?: string;
   content?: string;
   platforms?: string[];
   media?: string[];
+  /** Media that is already uploaded. */
+  uploadIds?: string[];
   platformSettings?: Record<string, unknown>;
   data?: Record<string, unknown>;
   title?: string;
@@ -125,7 +144,7 @@ async function composePost(ctx: ServerContext, args: ComposeArgs) {
   }
   if (targets.length === 0) throw new McpToolError("NO_TARGET", "Could not determine any target platform for this post.");
 
-  const mediaUploadIds = await uploadMediaRefs(ctx, teamId, args.media ?? []);
+  const mediaUploadIds = args.uploadIds ?? (await uploadMediaRefs(ctx, teamId, args.media ?? []));
   const data = buildPostData(targets, {
     content: args.content,
     mediaUploadIds,
@@ -186,10 +205,11 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
     {
       title: "Schedule a post for later",
       description:
-        "Schedule a post to be published at a specific date/time on one or more connected integrations. Same inputs as create_post plus a required ISO-8601 `date`. Returns the scheduled post.",
+        "Schedule a post to be published at a specific date/time on one or more connected integrations. Same inputs as create_post plus an ISO-8601 `date`, or `addToQueue: true` for the next free slot of the team's posting queue. Returns the scheduled post with its `postDate`.",
       inputSchema: {
         teamId: teamIdSchema,
-        date: z.string().min(1).describe("When to publish — ISO 8601, e.g. 2026-06-01T09:00:00Z."),
+        date: z.string().min(1).optional().describe("When to publish — ISO 8601, e.g. 2026-06-01T09:00:00Z. Required unless `addToQueue` is true."),
+        addToQueue: addToQueueSchema,
         content: z.string().optional().describe("Post text, applied to every targeted platform."),
         platforms: platformsSchema,
         media: mediaSchema,
@@ -201,13 +221,13 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
       },
       annotations: { openWorldHint: true },
     },
-    async ({ teamId, date, content, platforms, media, platformSettings, data, title, referenceKey, firstComment }) => {
-      const postDate = toIsoDate(date, "date");
+    async ({ teamId, date, addToQueue, content, platforms, media, platformSettings, data, title, referenceKey, firstComment }) => {
+      const when = resolveWhen(date, addToQueue);
       const composed = await composePost(ctx, { teamId, content, platforms, media, platformSettings, data, title });
       const requestBody: PostCreateBody = {
         teamId: composed.teamId,
         title: composed.title,
-        postDate,
+        ...when,
         status: "SCHEDULED",
         socialAccountTypes: composed.socialAccountTypes,
         data: composed.data,
@@ -217,6 +237,93 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
       if (resolvedFirstComment) requestBody.firstComment = resolvedFirstComment;
       return jsonResult(await ctx.client.post.postCreate({ requestBody }));
     },
+  );
+
+  registerTool(
+    server,
+    "validate_post",
+    {
+      title: "Check a post without creating it",
+      description:
+        "Check whether a post is correct before creating it. Nothing is saved or published. Returns `valid` and `errors` (platform, field path, message): field errors first, and once the fields are correct, the first account, media or limit problem of every platform. A valid result doesn't guarantee that the platform accepts the post.",
+      inputSchema: {
+        teamId: teamIdSchema,
+        content: z.string().optional().describe("Post text, applied to every targeted platform."),
+        platforms: platformsSchema,
+        uploadIds: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Ids of media that is already uploaded (upload_media, list_media), attached to every targeted platform."),
+        platformSettings: platformSettingsSchema,
+        data: dataSchema,
+        title: titleSchema,
+        referenceKey: referenceKeySchema,
+        firstComment: firstCommentSchema,
+        date: z.string().min(1).optional().describe("When the post would go out, ISO 8601. Defaults to now."),
+        addToQueue: addToQueueSchema,
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ teamId, content, platforms, uploadIds, platformSettings, data, title, referenceKey, firstComment, date, addToQueue }) => {
+      const when = resolveWhen(date ?? (addToQueue ? undefined : new Date().toISOString()), addToQueue);
+      const composed = await composePost(ctx, { teamId, content, platforms, uploadIds, platformSettings, data, title });
+      const requestBody: PostValidateBody = {
+        teamId: composed.teamId,
+        title: composed.title,
+        ...when,
+        status: "SCHEDULED",
+        socialAccountTypes: composed.socialAccountTypes,
+        data: composed.data,
+      };
+      if (referenceKey !== undefined) requestBody.referenceKey = referenceKey;
+      const resolvedFirstComment = buildFirstComment(firstComment, composed.socialAccountTypes);
+      if (resolvedFirstComment) requestBody.firstComment = resolvedFirstComment;
+      return jsonResult(await ctx.client.post.postValidate({ requestBody }));
+    },
+  );
+
+  registerTool(
+    server,
+    "get_posting_queue",
+    {
+      title: "Get the posting queue",
+      description:
+        "Get a team's posting queue: its time zone, its weekly slots and the next free slots (UTC). `slots` is empty when the team has no queue.",
+      inputSchema: { teamId: teamIdSchema },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ teamId }) => jsonResult(await ctx.client.post.postGetQueue({ teamId: await resolveTeamId(ctx, teamId) })),
+  );
+
+  registerTool(
+    server,
+    "set_posting_queue",
+    {
+      title: "Set the posting queue",
+      description:
+        "Replace a team's weekly posting slots. Pass every slot to keep: slots left out are removed, and an empty list turns the queue off. Read the current ones with get_posting_queue first. Posts that are already scheduled keep their dates.",
+      inputSchema: {
+        teamId: teamIdSchema,
+        timezone: z.string().min(1).describe("IANA time zone of the slots, e.g. Europe/Warsaw."),
+        slots: z
+          .array(
+            z.object({
+              day: z.enum(["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]),
+              time: z
+                .string()
+                .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+                .describe("Local time in `timezone`, HH:MM, 24 hours."),
+            }),
+          )
+          .max(168)
+          .describe("All weekly slots."),
+      },
+      annotations: { idempotentHint: true },
+    },
+    async ({ teamId, timezone, slots }) =>
+      jsonResult(
+        await ctx.client.post.postSetQueue({ teamId: await resolveTeamId(ctx, teamId), requestBody: { timezone, slots } }),
+      ),
   );
 
   registerTool(
@@ -296,6 +403,9 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
         id: z.string().min(1).describe("Post id."),
         title: z.string().optional().describe("New post title."),
         date: z.string().optional().describe("New publish date, ISO 8601."),
+        addToQueue: addToQueueSchema.describe(
+          "Move the post to the next free slot of the team's posting queue. Also turns a draft into a scheduled post.",
+        ),
         status: z.enum(["DRAFT", "SCHEDULED"]).optional().describe("New status."),
         content: z.string().optional().describe("New post text, applied to every targeted platform."),
         platforms: platformsSchema,
@@ -308,7 +418,10 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
       },
       annotations: { openWorldHint: true },
     },
-    async ({ id, title, date, status, content, platforms, media, platformSettings, data, referenceKey, firstComment, teamId }) => {
+    async ({ id, title, date, addToQueue, status, content, platforms, media, platformSettings, data, referenceKey, firstComment, teamId }) => {
+      if (addToQueue && (date || status === "DRAFT")) {
+        throw new McpToolError("INVALID_INPUT", "`addToQueue` can't be combined with `date` or with status DRAFT.");
+      }
       const resolvedTeamId = await resolveTeamId(ctx, teamId);
       const wantsDataChange =
         content !== undefined || (media?.length ?? 0) > 0 || platformSettings !== undefined || data !== undefined;
@@ -335,6 +448,10 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
       }
       if (date) requestBody.postDate = toIsoDate(date, "date");
       if (status) requestBody.status = status;
+      if (addToQueue) {
+        requestBody.addToQueue = true;
+        requestBody.status = "SCHEDULED";
+      }
       if (targets && targets.length > 0) requestBody.socialAccountTypes = targets as PostUpdateBody["socialAccountTypes"];
       if (wantsDataChange && targets && targets.length > 0) {
         const mediaUploadIds = await uploadMediaRefs(ctx, resolvedTeamId, media ?? []);
@@ -348,7 +465,7 @@ export function registerPostTools(server: McpServer, ctx: ServerContext): void {
       if (Object.keys(requestBody).length === 0) {
         throw new McpToolError(
           "NOTHING_TO_UPDATE",
-          "Nothing to update — pass at least one of title, date, status, content, media, platformSettings, data, referenceKey, firstComment, platforms.",
+          "Nothing to update — pass at least one of title, date, addToQueue, status, content, media, platformSettings, data, referenceKey, firstComment, platforms.",
         );
       }
       return jsonResult(await ctx.client.post.postUpdate({ id, requestBody }));
